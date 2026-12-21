@@ -35,5 +35,15 @@ export type PublicEmploymentTypesResponse =
 export type RegionItem = components["schemas"]["RegionItem"];
 export type RegionListResponse = components["schemas"]["RegionListBody"];
 
+export type PortalApplicationsQuery = NonNullable<
+  paths["/api/v1/portal/applications"]["get"]["parameters"]["query"]
+>;
+export type PortalApplicationListResponse =
+  paths["/api/v1/portal/applications"]["get"]["responses"][200]["content"]["application/json"];
+export type PortalApplicationItem =
+  components["schemas"]["PortalApplicationItem"];
 export type PortalApplicationDetail =
-  components["schemas"]["PortalApplicationDetail"];
+  paths["/api/v1/portal/applications/{id}"]["get"]["responses"][200]["content"]["application/json"];
+export type WithdrawApplicationPayload = NonNullable<
+  paths["/api/v1/portal/applications/{id}/withdraw"]["post"]["requestBody"]
+>["content"]["application/json"];
