@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getPortalToken } from "@/src/lib/auth/cookies";
+import { getPortalToken } from "@/lib/auth/cookies";
 
 const API_BASE_URL = process.env.API_BASE_URL;
 

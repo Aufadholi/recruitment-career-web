@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { clearPortalToken } from "@/src/lib/auth/cookies";
+import { clearPortalToken } from "@/lib/auth/cookies";
 
 export async function POST() {
   await clearPortalToken();
