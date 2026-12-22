@@ -1,4 +1,4 @@
-import axios, { AxiosError } from "axios";
+import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios";
 import type { components } from "./schema";
 
 export type ApiSchemas = components["schemas"];
@@ -7,6 +7,49 @@ export const api = axios.create({
   baseURL: "/api/proxy",
   withCredentials: true,
 });
+
+type RetryableRequestConfig = InternalAxiosRequestConfig & {
+  _retry?: boolean;
+};
+
+let refreshPromise: Promise<void> | null = null;
+
+function refreshPortalSession(): Promise<void> {
+  if (!refreshPromise) {
+    refreshPromise = axios
+      .post("/api/portal/auth/refresh", undefined, { withCredentials: true })
+      .then(() => undefined)
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+}
+
+api.interceptors.response.use(
+  (response) => response,
+  async (error: AxiosError<HumaErrorBody>) => {
+    const originalRequest = error.config as RetryableRequestConfig | undefined;
+
+    if (
+      error.response?.status === 401 &&
+      originalRequest &&
+      !originalRequest._retry &&
+      !originalRequest.url?.startsWith("/public/")
+    ) {
+      originalRequest._retry = true;
+
+      try {
+        await refreshPortalSession();
+        return api(originalRequest);
+      } catch (refreshError) {
+        return Promise.reject(refreshError);
+      }
+    }
+
+    return Promise.reject(error);
+  }
+);
 
 interface HumaErrorDetail {
   location?: string;

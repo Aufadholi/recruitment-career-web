@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { setPortalToken } from "@/lib/auth/cookies";
+import { setPortalRefreshToken, setPortalToken, extractUpstreamCookie, PORTAL_REFRESH_COOKIE } from "@/lib/auth/cookies";
 
 const API_BASE_URL = process.env.API_BASE_URL;
 
@@ -23,6 +23,15 @@ export async function POST(req: Request) {
 
   if (data?.access_token) {
     await setPortalToken(data.access_token, data.expires_at);
+  }
+
+    const refreshCookie = extractUpstreamCookie(upstream, PORTAL_REFRESH_COOKIE);
+  if (refreshCookie) {
+    await setPortalRefreshToken(
+      refreshCookie.value,
+      refreshCookie.maxAge,
+      refreshCookie.expires
+    );
   }
 
   return NextResponse.json(
